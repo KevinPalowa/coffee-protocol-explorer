@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brew Protocol · Coffee Brewing Methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__left">
+      <span class="wordmark">BREW<span class="wordmark__slash">/</span>PROTOCOL</span>
+    </div>
+    <div class="topbar__right">
+      <span class="topbar__mode" id="now-brewing"></span>
+    </div>
+  </header>
+
+  <div class="progress">
+    <span class="progress__label">LEARNING PROGRESS</span>
+    <div class="progress__track"><div class="progress__fill" id="progress-fill"></div></div>
+    <span class="progress__count" id="progress-count"></span>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2 class="sidebar__title">BREWING METHODS</h2>
+      <nav id="method-list" class="method-list"></nav>
+    </aside>
+
+    <main class="detail">
+      <section class="method-head">
+        <p class="method-badge" id="method-badge"></p>
+        <h1 class="method-name" id="method-name"></h1>
+        <p class="method-desc" id="method-desc"></p>
+      </section>
+
+      <section class="facts">
+        <h2 class="section-label">BREW PROTOCOL</h2>
+        <div class="facts__grid" id="facts"></div>
+      </section>
+
+      <section class="steps">
+        <h2 class="section-label">BREW SEQUENCE</h2>
+        <ol class="step-list" id="step-list"></ol>
+      </section>
+
+      <section class="step-detail" id="step-detail"></section>
+
+      <section class="flow">
+        <h2 class="section-label">BREW FLOW</h2>
+        <div class="flow-container" id="flow-container"></div>
+      </section>
+
+      <section class="log">
+        <h2 class="section-label">BREW LOG</h2>
+        <div class="log-container" id="log-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data/v60.js"></script>
+  <script src="data/moka-pot.js"></script>
+  <script src="data/espresso.js"></script>
+  <script src="data/cold-brew.js"></script>
+  <script src="data/french-press.js"></script>
+  <script src="data/aeropress.js"></script>
+  <script src="components/flow.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
