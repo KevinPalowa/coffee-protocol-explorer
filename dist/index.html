@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brew Protocol · Coffee Brewing Methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14100c;
+  --bg-2: #1b1611;
+  --bg-3: #231c15;
+  --ink: #ece1cc;
+  --muted: #a5977f;
+  --faint: #6f6455;
+  --line: #32291f;
+  --accent: #e2a45c;
+  --accent-ink: #1a1208;
+  --done: #8fae6f;
+  --crema: #f0d9b4;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(1100px 500px at 85% -10%, rgba(226, 164, 92, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, rgba(143, 174, 111, 0.05), transparent 55%);
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(20, 16, 12, 0.85);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.wordmark {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: 15px;
+  color: var(--crema);
+}
+.wordmark__slash { color: var(--accent); }
+
+.topbar__mode {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Progress strip */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.progress__label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.progress__track {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--done), var(--accent));
+  transition: width 0.4s ease;
+  border-radius: 3px;
+}
+.progress__count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Two-pane layout */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 110px);
+}
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid var(--line);
+  padding: 24px 16px 40px;
+  background: var(--bg-2);
+}
+.sidebar__title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+  padding: 0 12px 14px;
+}
+.method-list { display: flex; flex-direction: column; gap: 4px; }
+
+.method-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.method-item:hover { background: var(--bg-3); }
+.method-item.is-active {
+  background: var(--bg-3);
+  border-color: var(--line);
+}
+.method-item.is-active .method-item__name { color: var(--accent); }
+.method-item__name { font-size: 15px; font-weight: 600; }
+.method-item__meta {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+/* Detail pane */
+.detail { padding: 32px 36px 64px; max-width: 980px; }
+
+.method-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--done);
+  margin-bottom: 10px;
+}
+.method-name {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--crema);
+}
+.method-desc {
+  margin-top: 14px;
+  color: var(--muted);
+  max-width: 640px;
+  font-size: 16px;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+  margin: 34px 0 14px;
+  text-transform: uppercase;
+}
+
+/* Facts grid */
+.facts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.fact {
+  background: var(--bg-3);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fact__label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+.fact__value { font-size: 14px; color: var(--ink); }
+
+/* Step list */
+.step-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.step { position: relative; }
+.step__btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.step__btn:hover { border-color: var(--faint); }
+.step.is-active .step__btn {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(226, 164, 92, 0.08), rgba(226, 164, 92, 0.02));
+}
+.step.is-done .step__num { color: var(--done); }
+.step__num {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 22px;
+  padding-top: 1px;
+}
+.step.is-done .step__num { color: var(--done); }
+.step__body { display: flex; flex-direction: column; gap: 4px; }
+.step__title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.step__sub { font-size: 13px; color: var(--muted); }
+
+/* Step detail */
+.step-detail {
+  margin-top: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+}
+.step-detail__head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.step-detail__num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+.step-detail__title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--crema);
+}
+.step-detail__desc { margin-top: 10px; color: var(--ink); max-width: 660px; }
+.step-detail__note {
+  margin-top: 14px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+}
+.step-detail__note-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+.step-detail__note-value { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+
+.step-detail__nav { margin-top: 18px; display: flex; gap: 10px; }
+.btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-3);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.btn:hover:not(:disabled) { border-color: var(--faint); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn--primary:hover { background: #efb46f; border-color: #efb46f; }
+
+/* Flow and log containers */
+.flow-container { margin-top: 14px; min-height: 120px; }
+.log-container { margin-top: 14px; overflow-x: auto; }
+
+/* Log table (rendered by components/flow.js, styled here) */
+.brew-log {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.brew-log th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.brew-log td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.brew-log td.is-event { color: var(--crema); }
+.brew-log tr:last-child td { border-bottom: none; }
+
+/* Flow SVG */
+.brew-flow { width: 100%; height: auto; display: block; }
+.brew-flow .node-box { fill: var(--bg-3); stroke: var(--line); }
+.brew-flow .node-box.is-active { stroke: var(--accent); }
+.brew-flow .node-label { fill: var(--ink); font-family: var(--mono); font-size: 12px; }
+.brew-flow .node-label.is-active { fill: var(--accent); }
+.brew-flow .edge { stroke: var(--line); stroke-width: 2; }
+.brew-flow .edge.is-active { stroke: var(--accent); }
+.brew-flow .dot { fill: var(--accent); }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+  .detail { padding: 24px 18px 56px; }
+  .method-name { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__left">
+      <span class="wordmark">BREW<span class="wordmark__slash">/</span>PROTOCOL</span>
+    </div>
+    <div class="topbar__right">
+      <span class="topbar__mode" id="now-brewing"></span>
+    </div>
+  </header>
+
+  <div class="progress">
+    <span class="progress__label">LEARNING PROGRESS</span>
+    <div class="progress__track"><div class="progress__fill" id="progress-fill"></div></div>
+    <span class="progress__count" id="progress-count"></span>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2 class="sidebar__title">BREWING METHODS</h2>
+      <nav id="method-list" class="method-list"></nav>
+    </aside>
+
+    <main class="detail">
+      <section class="method-head">
+        <p class="method-badge" id="method-badge"></p>
+        <h1 class="method-name" id="method-name"></h1>
+        <p class="method-desc" id="method-desc"></p>
+      </section>
+
+      <section class="facts">
+        <h2 class="section-label">BREW PROTOCOL</h2>
+        <div class="facts__grid" id="facts"></div>
+      </section>
+
+      <section class="steps">
+        <h2 class="section-label">BREW SEQUENCE</h2>
+        <ol class="step-list" id="step-list"></ol>
+      </section>
+
+      <section class="step-detail" id="step-detail"></section>
+
+      <section class="flow">
+        <h2 class="section-label">BREW FLOW</h2>
+        <div class="flow-container" id="flow-container"></div>
+      </section>
+
+      <section class="log">
+        <h2 class="section-label">BREW LOG</h2>
+        <div class="log-container" id="log-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["v60"] = {
+  id: "v60",
+  name: "V60",
+  badge: "POUR OVER",
+  tagline: "Cone pour over",
+  description: "A Hario V60 cone holds a paper filter above a cup or carafe. Hot water is poured by hand in stages and gravity pulls it through the coffee bed. The conical shape and one large hole put flow control in the pour itself, so it rewards a steady hand.",
+  overview: [
+    { label: "Brew time", value: "2:30 - 3:30" },
+    { label: "Grind size", value: "Medium-fine" },
+    { label: "Water temp", value: "92 - 96 C" },
+    { label: "Coffee : water", value: "1:15 - 1:17" },
+    { label: "Filter", value: "Paper (cone)" },
+    { label: "Pressure", value: "Gravity only" },
+    { label: "Best for", value: "Bright, clean single origins" }
+  ],
+  steps: [
+    {
+      title: "Rinse filter",
+      detail: "Place the paper filter and rinse it with hot water to wash out paper taste and preheat the cone. Discard the rinse water.",
+      note: { label: "Rinse water", value: "~50 g off the boil" },
+      stage: 2
+    },
+    {
+      title: "Dose & level",
+      detail: "Add the ground coffee and shake or level the bed so water passes through it evenly instead of channelling.",
+      note: { label: "Dose", value: "15 g coffee per 250 g water" },
+      stage: 1
+    },
+    {
+      title: "Bloom",
+      detail: "Pour about twice the coffee's weight in water and wait. Gases escape and the bed rises as the grounds saturate.",
+      note: { label: "Bloom", value: "30 - 45 s" },
+      stage: 1
+    },
+    {
+      title: "First pour",
+      detail: "Pour in slow spirals from the centre outward, keeping the water level steady without hitting the paper walls.",
+      note: { label: "Pour to", value: "60% of total water" },
+      stage: 1
+    },
+    {
+      title: "Second pour",
+      detail: "Continue pouring to the full water weight, aiming to finish around the two-minute mark.",
+      note: { label: "Pour to", value: "250 g total" },
+      stage: 1
+    },
+    {
+      title: "Drawdown",
+      detail: "Let the bed drain until it looks flat and the cone stops dripping. The brew is ready to serve.",
+      note: { label: "Total time", value: "2:30 - 3:30" },
+      stage: 3
+    }
+  ],
+  flow: {
+    nodes: ["Kettle", "Grounds", "Paper Filter", "Carafe"]
+  },
+  log: [
+    { time: "0:00", from: "Kettle", to: "Paper Filter", event: "Rinse and preheat", amount: "50 g" },
+    { time: "0:30", from: "Grinder", to: "Grounds", event: "Dose and level", amount: "15 g" },
+    { time: "0:45", from: "Kettle", to: "Grounds", event: "Bloom pour", amount: "30 g" },
+    { time: "1:15", from: "Kettle", to: "Grounds", event: "First pour", amount: "150 g" },
+    { time: "2:00", from: "Kettle", to: "Grounds", event: "Second pour", amount: "250 g" },
+    { time: "3:15", from: "Paper Filter", to: "Carafe", event: "Drawdown complete", amount: "~225 g yield" }
+  ]
+};
+
+</script>
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["moka-pot"] = {
+  id: "moka-pot",
+  name: "Moka Pot",
+  badge: "STOVETOP",
+  tagline: "Steam-pressure stovetop brewer",
+  description: "A three-chamber pot sits on a stove: water in the base boils and builds about 1.5 bar of steam pressure, which pushes the water up through a metal basket of coffee into the top chamber. It makes a strong, concentrated brew somewhere between drip and espresso.",
+  overview: [
+    { label: "Brew time", value: "4 - 5 min" },
+    { label: "Grind size", value: "Fine (coarser than espresso)" },
+    { label: "Water temp", value: "Near boiling (~100 C)" },
+    { label: "Coffee : water", value: "1:7 - 1:10" },
+    { label: "Pressure", value: "~1.5 bar (steam)" },
+    { label: "Filter", value: "Metal basket" },
+    { label: "Best for", value: "Strong, espresso-like stovetop coffee" }
+  ],
+  steps: [
+    {
+      title: "Fill boiler",
+      detail: "Fill the lower chamber with water up to just below the safety valve. Never cover the valve or the pot cannot vent pressure safely.",
+      note: { label: "Water", value: "~150 g to the valve" },
+      stage: 0
+    },
+    {
+      title: "Load basket",
+      detail: "Fill the filter basket with ground coffee and level it off with a finger. Do not tamp; water needs to pass through the bed freely.",
+      note: { label: "Dose", value: "18 g coffee" },
+      stage: 1
+    },
+    {
+      title: "Assemble",
+      detail: "Screw the top and bottom chambers together tightly so steam cannot escape around the threads while brewing.",
+      stage: 0
+    },
+    {
+      title: "Heat",
+      detail: "Set the pot on a burner over medium heat with the lid open so you can watch the top chamber.",
+      note: { label: "Heat", value: "Medium, ~4 - 5 min" },
+      stage: 0
+    },
+    {
+      title: "Brew",
+      detail: "Steam pressure pushes hot water up through the basket and coffee rises into the top chamber. A gurgle signals the brew is done.",
+      note: { label: "Pressure", value: "~1.5 bar" },
+      stage: 1
+    },
+    {
+      title: "Pour",
+      detail: "Take the pot off the heat as soon as it gurgles and pour straight away so the coffee does not over-extract.",
+      note: { label: "Yield", value: "~120 g" },
+      stage: 2
+    }
+  ],
+  flow: {
+    nodes: ["Boiler", "Coffee Basket", "Top Chamber"]
+  },
+  log: [
+    { time: "0:00", from: "Kettle", to: "Boiler", event: "Fill to safety valve", amount: "150 g" },
+    { time: "0:15", from: "Grinder", to: "Coffee Basket", event: "Dose and level, no tamp", amount: "18 g" },
+    { time: "3:30", from: "Boiler", to: "Coffee Basket", event: "Hot water rises under steam", amount: "150 g" },
+    { time: "4:15", from: "Coffee Basket", to: "Top Chamber", event: "Coffee extracts into top", amount: "~120 g" },
+    { time: "4:45", from: "Top Chamber", to: "Cup", event: "Gurgle, remove from heat", amount: "~120 g yield" }
+  ]
+};
+
+</script>
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["espresso"] = {
+  id: "espresso",
+  name: "Espresso",
+  badge: "PRESSURE",
+  tagline: "9 bar pump shot",
+  description: "A machine forces water heated to 90-96 C through a tightly packed bed of very fine coffee at 9 bar of pressure. The 25-30 second shot yields a concentrated, syrupy coffee topped with a layer of golden crema.",
+  overview: [
+    { label: "Brew time", value: "25 - 30 s" },
+    { label: "Grind size", value: "Very fine" },
+    { label: "Water temp", value: "90 - 96 C" },
+    { label: "Coffee : water", value: "1:2" },
+    { label: "Pressure", value: "9 bar" },
+    { label: "Filter", value: "Metal portafilter basket" },
+    { label: "Yield", value: "36 g (from 18 g)" }
+  ],
+  steps: [
+    {
+      title: "Grind & dose",
+      detail: "Grind very fine and dose the coffee straight into the portafilter basket, then level off the top.",
+      note: { label: "Dose", value: "18 g" },
+      stage: 1
+    },
+    {
+      title: "Distribute",
+      detail: "Break up any clumps and settle the grounds so the bed is even before tamping.",
+      stage: 1
+    },
+    {
+      title: "Tamp",
+      detail: "Press the coffee with a level tamper using firm, even pressure so water meets the same resistance everywhere.",
+      note: { label: "Force", value: "~15 kg, level" },
+      stage: 1
+    },
+    {
+      title: "Lock in",
+      detail: "Lock the portafilter into the group head and place a cup or scale beneath the spout to catch the shot.",
+      stage: 2
+    },
+    {
+      title: "Pull shot",
+      detail: "Start the pump and let the water push through the puck. Aim for the shot to finish in 25-30 seconds.",
+      note: { label: "Time", value: "25 - 30 s" },
+      stage: 2
+    },
+    {
+      title: "Check crema",
+      detail: "Watch for a golden crema on top and stop the shot once the target weight is reached.",
+      note: { label: "Yield", value: "36 g" },
+      stage: 3
+    }
+  ],
+  flow: {
+    nodes: ["Boiler", "Puck", "Portafilter", "Cup"]
+  },
+  log: [
+    { time: "0:00", from: "Grinder", to: "Puck", event: "Grind and dose", amount: "18 g" },
+    { time: "0:05", from: "Tamper", to: "Puck", event: "Distribute and tamp", amount: "18 g" },
+    { time: "0:15", from: "Boiler", to: "Puck", event: "Pre-infusion", amount: "5 g" },
+    { time: "0:25", from: "Boiler", to: "Puck", event: "Extraction at 9 bar", amount: "36 g" },
+    { time: "0:30", from: "Portafilter", to: "Cup", event: "Shot complete", amount: "36 g yield" }
+  ]
+};
+
+</script>
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["cold-brew"] = {
+  id: "cold-brew",
+  name: "Cold Brew",
+  badge: "COLD BREW",
+  tagline: "Iced immersion concentrate",
+  description: "Coarse coffee steeps in cold water for hours instead of minutes. The low temperature and long contact time pull out sweetness while leaving most acids and bitterness behind, producing a smooth concentrate that is diluted over ice.",
+  overview: [
+    { label: "Brew time", value: "12 - 24 h" },
+    { label: "Grind size", value: "Coarse" },
+    { label: "Water temp", value: "Cold or room temp" },
+    { label: "Coffee : water", value: "1:8 concentrate" },
+    { label: "Pressure", value: "None (immersion)" },
+    { label: "Filter", value: "Fine mesh or paper" },
+    { label: "Best for", value: "Smooth, low-acid iced coffee" }
+  ],
+  steps: [
+    {
+      title: "Grind coarse",
+      detail: "Grind the coffee to a coarse, sea-salt texture so it extracts slowly over the long steep instead of turning bitter.",
+      note: { label: "Dose", value: "100 g coffee per 800 g water" },
+      stage: 1
+    },
+    {
+      title: "Add water to grounds",
+      detail: "Combine the grounds and cold or room-temperature water in a large jar. The water should cover all of the coffee.",
+      note: { label: "Ratio", value: "1:8 for concentrate" },
+      stage: 2
+    },
+    {
+      title: "Stir to saturate",
+      detail: "Stir until no dry pockets remain and the grounds are all wet. Clumps left floating will under-extract.",
+      note: { label: "Stir", value: "~30 s" },
+      stage: 2
+    },
+    {
+      title: "Steep cold",
+      detail: "Cover the jar and steep in the fridge. Twelve hours gives a lighter brew, while a full day pulls out more body and sweetness.",
+      note: { label: "Steep", value: "12 - 24 h in the fridge" },
+      stage: 2
+    },
+    {
+      title: "Filter",
+      detail: "Strain the concentrate through a fine mesh or paper filter to remove the spent grounds and any fine sediment.",
+      note: { label: "Yield", value: "~700 g concentrate" },
+      stage: 3
+    },
+    {
+      title: "Serve over ice",
+      detail: "Dilute the concentrate roughly one to one with cold water or milk and pour over ice to taste.",
+      note: { label: "Dilution", value: "1:1 with water or milk" },
+      stage: 4
+    }
+  ],
+  flow: {
+    nodes: ["Cold Water", "Grounds", "Steep Jar", "Strainer", "Glass"]
+  },
+  log: [
+    { time: "0:00", from: "Grinder", to: "Grounds", event: "Coarse grind", amount: "100 g" },
+    { time: "0:05", from: "Grounds", to: "Steep Jar", event: "Add grounds", amount: "100 g" },
+    { time: "0:10", from: "Cold Water", to: "Steep Jar", event: "Add cold water", amount: "800 g" },
+    { time: "0:15", from: "Steep Jar", to: "Steep Jar", event: "Stir to saturate", amount: "900 g brew" },
+    { time: "12:00", from: "Steep Jar", to: "Strainer", event: "Filter concentrate", amount: "~700 g" },
+    { time: "12:10", from: "Strainer", to: "Glass", event: "Dilute and serve over ice", amount: "1:1 with water" }
+  ]
+};
+
+</script>
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["french-press"] = {
+  id: "french-press",
+  name: "French Press",
+  badge: "IMMERSION",
+  tagline: "Immersion press pot",
+  description: "Coarse coffee steeps fully submerged in hot water inside a glass carafe. A metal mesh plunger is then pressed down to separate the grounds, leaving a full-bodied cup with more oils and fine sediment than a paper-filtered brew.",
+  overview: [
+    { label: "Brew time", value: "4:00" },
+    { label: "Grind size", value: "Coarse" },
+    { label: "Water temp", value: "92 - 96 C" },
+    { label: "Coffee : water", value: "1:15" },
+    { label: "Pressure", value: "Gentle plunge" },
+    { label: "Filter", value: "Metal mesh" },
+    { label: "Best for", value: "Full-bodied immersion brews" }
+  ],
+  steps: [
+    {
+      title: "Preheat press",
+      detail: "Rinse the carafe with hot water and discard it so the glass and plunger stay warm for the steep.",
+      note: { label: "Rinse water", value: "~100 g off the boil" },
+      stage: 2
+    },
+    {
+      title: "Add coarse grounds",
+      detail: "Add coarsely ground coffee to the warm carafe. A grind near sea-salt keeps fine particles from clogging the mesh.",
+      note: { label: "Dose", value: "30 g coffee per 450 g water" },
+      stage: 1
+    },
+    {
+      title: "Pour hot water",
+      detail: "Pour water just off the boil over the grounds, wetting them evenly until the carafe reaches the full weight.",
+      note: { label: "Water temp", value: "92 - 96 C" },
+      stage: 2
+    },
+    {
+      title: "Break the crust",
+      detail: "After about a minute, stir the floating layer of grounds so they fall and finish extracting evenly.",
+      note: { label: "At", value: "~1:00" },
+      stage: 2
+    },
+    {
+      title: "Steep 4 minutes",
+      detail: "Set the lid with the plunger raised and let the coffee steep. Four minutes from the first pour is the usual target.",
+      note: { label: "Steep", value: "4:00 total" },
+      stage: 2
+    },
+    {
+      title: "Press plunger",
+      detail: "Press the plunger down slowly and steadily. A fast press forces fines through the mesh and makes the cup muddy.",
+      note: { label: "Press", value: "~30 s" },
+      stage: 2
+    },
+    {
+      title: "Serve",
+      detail: "Pour right away and avoid leaving coffee in the press, where it would keep extracting and turn bitter.",
+      note: { label: "Yield", value: "~380 g" },
+      stage: 3
+    }
+  ],
+  flow: {
+    nodes: ["Kettle", "Grounds", "Press Carafe", "Cup"]
+  },
+  log: [
+    { time: "0:00", from: "Kettle", to: "Press Carafe", event: "Preheat and rinse", amount: "100 g" },
+    { time: "0:30", from: "Grinder", to: "Grounds", event: "Dose coarse grounds", amount: "30 g" },
+    { time: "0:45", from: "Kettle", to: "Press Carafe", event: "Pour hot water", amount: "450 g" },
+    { time: "1:45", from: "Press Carafe", to: "Press Carafe", event: "Break the crust", amount: "450 g brew" },
+    { time: "4:00", from: "Press Carafe", to: "Press Carafe", event: "Press plunger slowly", amount: "~380 g" },
+    { time: "4:30", from: "Press Carafe", to: "Cup", event: "Serve", amount: "~380 g yield" }
+  ]
+};
+
+</script>
+  <script>
+window.BREW_METHODS = window.BREW_METHODS || {};
+window.BREW_METHODS["aeropress"] = {
+  id: "aeropress",
+  name: "Aeropress",
+  badge: "PRESSURE",
+  tagline: "Plunger pressure brewer",
+  description: "Coffee and water steep briefly in a plastic chamber, then a plunger is pushed down to force the brew through a small paper filter. Gentle pressure and a short steep give a clean, low-acid cup in about two minutes.",
+  overview: [
+    { label: "Brew time", value: "~2:00" },
+    { label: "Grind size", value: "Medium-fine" },
+    { label: "Water temp", value: "85 - 90 C" },
+    { label: "Coffee : water", value: "1:15" },
+    { label: "Pressure", value: "Manual plunge" },
+    { label: "Filter", value: "Paper (micro)" },
+    { label: "Best for", value: "Single-cup, low-acid brews" }
+  ],
+  steps: [
+    {
+      title: "Place filter",
+      detail: "Set a paper filter in the cap, rinse it with hot water, and twist the cap onto the chamber over the cup.",
+      note: { label: "Rinse water", value: "~20 g" },
+      stage: 2
+    },
+    {
+      title: "Add grounds",
+      detail: "Add medium-fine coffee to the chamber and level the bed so the plunge pushes water through it evenly.",
+      note: { label: "Dose", value: "15 g coffee" },
+      stage: 1
+    },
+    {
+      title: "Pour water",
+      detail: "Pour water around 85 to 90 C over the grounds until the chamber reaches the full weight, then let it sit.",
+      note: { label: "Water", value: "225 g at 85 - 90 C" },
+      stage: 2
+    },
+    {
+      title: "Stir",
+      detail: "Stir briefly to wet every particle, then seal the chamber with the plunger to stop the coffee dripping out.",
+      note: { label: "Stir", value: "~10 s" },
+      stage: 2
+    },
+    {
+      title: "Press slowly",
+      detail: "Press the plunger down at a steady pace, keeping the pressure gentle so the bed filters evenly.",
+      note: { label: "Press", value: "~30 s" },
+      stage: 2
+    },
+    {
+      title: "Stop at the hiss",
+      detail: "Stop pressing the moment the hiss of escaping air begins, before the puck is squeezed dry and adds harshness.",
+      note: { label: "Total time", value: "~2:00" },
+      stage: 3
+    }
+  ],
+  flow: {
+    nodes: ["Kettle", "Grounds", "Chamber", "Cup"]
+  },
+  log: [
+    { time: "0:00", from: "Kettle", to: "Chamber", event: "Rinse filter", amount: "20 g" },
+    { time: "0:15", from: "Grinder", to: "Grounds", event: "Dose grounds", amount: "15 g" },
+    { time: "0:30", from: "Kettle", to: "Chamber", event: "Pour water", amount: "225 g" },
+    { time: "0:40", from: "Chamber", to: "Chamber", event: "Stir", amount: "240 g brew" },
+    { time: "1:00", from: "Chamber", to: "Cup", event: "Press plunger", amount: "~200 g" },
+    { time: "1:45", from: "Chamber", to: "Cup", event: "Stop at the hiss", amount: "~200 g yield" }
+  ]
+};
+
+</script>
+  <script>
+/*
+ * components/flow.js
+ * Renders the brew-flow diagram and brew-log table for the brew protocol explorer.
+ * Defines exactly two globals: window.BrewFlow and window.BrewLog. Nothing else.
+ * Plain ES5-safe JavaScript, no external libraries, no DOM access outside the
+ * container element passed in.
+ */
+
+(function () {
+  "use strict";
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Layout constants for the SVG flow diagram (mono font is ~12px).
+  var CHAR_W = 7.6;    // approximate advance width of one mono glyph
+  var BOX_PAD_X = 18;  // horizontal padding inside each rounded box
+  var BOX_H = 46;      // box height
+  var BOX_MIN_W = 72;  // minimum box width
+  var BOX_RX = 12;     // corner radius
+  var GAP = 64;        // gap between boxes (space for the edge)
+  var PAD = 20;        // outer padding left/right
+  var SVG_H = 90;      // viewBox height
+  var DOT_R = 4;       // animated dot radius
+
+  // Resolve the active node index for a given step.
+  function computeActive(step, i, stepsLen, nodeCount) {
+    if (step && typeof step.stage === "number" && isFinite(step.stage)) {
+      var s = Math.round(step.stage);
+      return Math.min(Math.max(s, 0), nodeCount - 1);
+    }
+    if (!(stepsLen > 1)) {
+      return 0;
+    }
+    var r = Math.round((i / (stepsLen - 1)) * (nodeCount - 1));
+    return Math.min(Math.max(r, 0), nodeCount - 1);
+  }
+
+  window.BrewFlow = {
+    render: function (containerEl, method, activeStepIndex) {
+      if (!containerEl) {
+        return;
+      }
+      var nodes = method && method.flow && method.flow.nodes;
+      if (!nodes || !nodes.length) {
+        containerEl.innerHTML = "";
+        return;
+      }
+
+      var n = nodes.length;
+      var i;
+
+      // Active node comes from the active step (stage if set, else mapped).
+      var steps = (method && method.steps) || [];
+      var active = -1;
+      if (steps.length) {
+        var idx = activeStepIndex;
+        if (typeof idx !== "number") {
+          idx = 0;
+        }
+        if (idx >= 0 && idx < steps.length) {
+          active = computeActive(steps[idx], idx, steps.length, n);
+        }
+      }
+
+      // Widths and horizontal layout.
+      var widths = [];
+      var boxLeft = [];
+      var total = PAD;
+      var cursor = PAD;
+      for (i = 0; i < n; i++) {
+        var w = String(nodes[i] == null ? "" : nodes[i]).length * CHAR_W + BOX_PAD_X * 2;
+        if (w < BOX_MIN_W) {
+          w = BOX_MIN_W;
+        }
+        widths.push(w);
+        boxLeft.push(cursor);
+        cursor += w + GAP;
+        total += w + GAP;
+      }
+      total = total - GAP + PAD;
+
+      var cy = SVG_H / 2;
+      var top = cy - BOX_H / 2;
+      var out = [];
+
+      out.push(
+        '<svg class="brew-flow" xmlns="http://www.w3.org/2000/svg" ' +
+          'viewBox="0 0 ' + total + ' ' + SVG_H + '" preserveAspectRatio="xMidYMid meet">'
+      );
+
+      // Edges between consecutive nodes; the edge into the active node is highlighted.
+      for (i = 0; i < n - 1; i++) {
+        var x1 = boxLeft[i] + widths[i];
+        var x2 = boxLeft[i + 1];
+        var edgeCls = "edge";
+        if (i === active - 1) {
+          edgeCls += " is-active";
+        }
+        out.push(
+          '<line class="' + edgeCls + '" x1="' + x1 + '" y1="' + cy +
+            '" x2="' + x2 + '" y2="' + cy + '"/>'
+        );
+      }
+
+      // Boxes and labels.
+      for (i = 0; i < n; i++) {
+        var boxCls = "node-box";
+        var lblCls = "node-label";
+        if (i === active) {
+          boxCls += " is-active";
+          lblCls += " is-active";
+        }
+        var cx = boxLeft[i] + widths[i] / 2;
+        out.push(
+          '<rect class="' + boxCls + '" x="' + boxLeft[i] + '" y="' + top +
+            '" width="' + widths[i] + '" height="' + BOX_H + '" rx="' + BOX_RX + '"/>'
+        );
+        out.push(
+          '<text class="' + lblCls + '" x="' + cx + '" y="' + (cy + 4) +
+            '" text-anchor="middle">' + esc(nodes[i]) + '</text>'
+        );
+      }
+
+      // Dot travelling along the active edge toward the active node.
+      if (active > 0) {
+        var reduced =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var dx1 = boxLeft[active - 1] + widths[active - 1];
+        var dx2 = boxLeft[active];
+        out.push(
+          '<circle class="dot" r="' + DOT_R + '" cx="' + dx1 + '" cy="' + cy + '">'
+        );
+        if (!reduced) {
+          out.push(
+            '<animate attributeName="cx" values="' + dx1 + ';' + dx2 +
+              '" dur="1.2s" repeatCount="indefinite"/>'
+          );
+        }
+        out.push("</circle>");
+      }
+
+      out.push("</svg>");
+      containerEl.innerHTML = out.join("");
+    }
+  };
+
+  window.BrewLog = {
+    render: function (containerEl, method) {
+      if (!containerEl) {
+        return;
+      }
+      var log = method && method.log;
+      if (!log || !log.length) {
+        containerEl.innerHTML = "";
+        return;
+      }
+
+      var out = [];
+      out.push('<table class="brew-log">');
+      out.push(
+        "<thead><tr><th>TIME</th><th>FROM</th><th>TO</th><th>EVENT</th><th>AMOUNT</th></tr></thead>"
+      );
+      out.push("<tbody>");
+      for (var i = 0; i < log.length; i++) {
+        var e = log[i] || {};
+        out.push("<tr>");
+        out.push("<td>" + esc(e.time) + "</td>");
+        out.push("<td>" + esc(e.from) + "</td>");
+        out.push("<td>" + esc(e.to) + "</td>");
+        out.push('<td class="is-event">' + esc(e.event) + "</td>");
+        out.push("<td>" + esc(e.amount) + "</td>");
+        out.push("</tr>");
+      }
+      out.push("</tbody></table>");
+      containerEl.innerHTML = out.join("");
+    }
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  var ORDER = ["v60", "moka-pot", "espresso", "cold-brew", "french-press", "aeropress"];
+  var methods = window.BREW_METHODS || {};
+  var ids = ORDER.filter(function (id) { return methods[id]; });
+  Object.keys(methods).forEach(function (id) {
+    if (ids.indexOf(id) === -1) ids.push(id);
+  });
+
+  var currentId = ids[0] || null;
+  var activeStep = 0;
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function renderProgress() {
+    var done = 0;
+    ids.forEach(function (id) {
+      if (localStorage.getItem("brew:done:" + id) === "1") done++;
+    });
+    var pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
+    $("#progress-fill").style.width = pct + "%";
+    $("#progress-count").textContent = done + " / " + ids.length + " COMPLETE";
+  }
+
+  function renderList() {
+    var nav = $("#method-list");
+    nav.innerHTML = "";
+    ids.forEach(function (id) {
+      var m = methods[id];
+      var btn = document.createElement("button");
+      btn.className = "method-item" + (id === currentId ? " is-active" : "");
+      var name = document.createElement("span");
+      name.className = "method-item__name";
+      name.textContent = m.name;
+      var meta = document.createElement("span");
+      meta.className = "method-item__meta";
+      meta.textContent = m.badge + "  ·  " + m.steps.length + " steps";
+      btn.appendChild(name);
+      btn.appendChild(meta);
+      btn.addEventListener("click", function () {
+        currentId = id;
+        activeStep = 0;
+        render();
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderFacts() {
+    var m = methods[currentId];
+    var grid = $("#facts");
+    grid.innerHTML = "";
+    m.overview.forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "fact";
+      var label = document.createElement("span");
+      label.className = "fact__label";
+      label.textContent = row.label;
+      var value = document.createElement("span");
+      value.className = "fact__value";
+      value.textContent = row.value;
+      item.appendChild(label);
+      item.appendChild(value);
+      grid.appendChild(item);
+    });
+  }
+
+  function renderSteps() {
+    var m = methods[currentId];
+    var list = $("#step-list");
+    list.innerHTML = "";
+    m.steps.forEach(function (step, i) {
+      var li = document.createElement("li");
+      li.className = "step" + (i === activeStep ? " is-active" : "") + (i < activeStep ? " is-done" : "");
+      var btn = document.createElement("button");
+      btn.className = "step__btn";
+      var num = document.createElement("span");
+      num.className = "step__num";
+      num.textContent = String(i + 1);
+      var body = document.createElement("span");
+      body.className = "step__body";
+      var title = document.createElement("span");
+      title.className = "step__title";
+      title.textContent = step.title;
+      var sub = document.createElement("span");
+      sub.className = "step__sub";
+      sub.textContent = step.detail;
+      body.appendChild(title);
+      body.appendChild(sub);
+      btn.appendChild(num);
+      btn.appendChild(body);
+      btn.addEventListener("click", function () {
+        activeStep = i;
+        renderSteps();
+        renderStepDetail();
+        renderFlow();
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  function renderStepDetail() {
+    var m = methods[currentId];
+    var step = m.steps[activeStep];
+    var box = $("#step-detail");
+    box.innerHTML = "";
+
+    var head = document.createElement("div");
+    head.className = "step-detail__head";
+    var num = document.createElement("span");
+    num.className = "step-detail__num";
+    num.textContent = "STEP " + (activeStep + 1) + " OF " + m.steps.length;
+    var title = document.createElement("h3");
+    title.className = "step-detail__title";
+    title.textContent = step.title;
+    head.appendChild(num);
+    head.appendChild(title);
+    box.appendChild(head);
+
+    var desc = document.createElement("p");
+    desc.className = "step-detail__desc";
+    desc.textContent = step.detail;
+    box.appendChild(desc);
+
+    if (step.note) {
+      var note = document.createElement("div");
+      note.className = "step-detail__note";
+      var nl = document.createElement("span");
+      nl.className = "step-detail__note-label";
+      nl.textContent = step.note.label;
+      var nv = document.createElement("span");
+      nv.className = "step-detail__note-value";
+      nv.textContent = step.note.value;
+      note.appendChild(nl);
+      note.appendChild(nv);
+      box.appendChild(note);
+    }
+
+    var nav = document.createElement("div");
+    nav.className = "step-detail__nav";
+    var prev = document.createElement("button");
+    prev.className = "btn";
+    prev.textContent = "Prev";
+    prev.disabled = activeStep === 0;
+    prev.addEventListener("click", function () {
+      if (activeStep > 0) { activeStep--; render(); }
+    });
+    var next = document.createElement("button");
+    next.className = "btn btn--primary";
+    next.textContent = activeStep === m.steps.length - 1 ? "Finish method" : "Next";
+    next.addEventListener("click", function () {
+      if (activeStep < m.steps.length - 1) {
+        activeStep++;
+        render();
+      } else {
+        localStorage.setItem("brew:done:" + currentId, "1");
+        var idx = ids.indexOf(currentId);
+        if (idx < ids.length - 1) { currentId = ids[idx + 1]; activeStep = 0; }
+        render();
+      }
+    });
+    nav.appendChild(prev);
+    nav.appendChild(next);
+    box.appendChild(nav);
+  }
+
+  function renderFlow() {
+    var m = methods[currentId];
+    if (window.BrewFlow) window.BrewFlow.render($("#flow-container"), m, activeStep);
+    if (window.BrewLog) window.BrewLog.render($("#log-container"), m);
+  }
+
+  function render() {
+    if (!currentId) { return; }
+    var m = methods[currentId];
+    document.title = m.name + " · Brew Protocol";
+    $("#method-badge").textContent = m.badge;
+    $("#method-name").textContent = m.name;
+    $("#method-desc").textContent = m.description;
+    $("#now-brewing").textContent = "NOW BREWING  " + m.name.toUpperCase() + "  ·  " + m.badge;
+    renderList();
+    renderFacts();
+    renderSteps();
+    renderStepDetail();
+    renderFlow();
+    renderProgress();
+  }
+
+  render();
+})();
+
+</script>
+</body>
+</html>
