@@ -5,6 +5,17 @@ window.BREW_METHODS["v60"] = {
   badge: "POUR OVER",
   tagline: "Cone pour over",
   description: "A Hario V60 cone holds a paper filter above a cup or carafe. Hot water is poured by hand in stages and gravity pulls it through the coffee bed. The conical shape and one large hole put flow control in the pour itself, so it rewards a steady hand.",
+  chapter: "Pour Over",
+  duration: "3 min",
+  level: "Beginner",
+  problem: "Your pour-over either stalls and turns bitter, or drains too fast and tastes weak. Total control means every choice, from grind to pour speed, changes the cup.",
+  keyIdea: "Flow rate is the recipe. The cone has one large hole, so you, not the brewer, decide how fast water passes through the bed.",
+  youWillLearn: [
+    "Why the bloom releases gas before extraction",
+    "How pour speed controls flow rate",
+    "The ratio and grind that suit a paper cone",
+    "What a flat, even bed tells you about the brew"
+  ],
   overview: [
     { label: "Brew time", value: "2:30 - 3:30" },
     { label: "Grind size", value: "Medium-fine" },

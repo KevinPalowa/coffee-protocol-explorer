@@ -5,6 +5,17 @@ window.BREW_METHODS["cold-brew"] = {
   badge: "COLD BREW",
   tagline: "Iced immersion concentrate",
   description: "Coarse coffee steeps in cold water for hours instead of minutes. The low temperature and long contact time pull out sweetness while leaving most acids and bitterness behind, producing a smooth concentrate that is diluted over ice.",
+  chapter: "Immersion",
+  duration: "12-24 h",
+  level: "Beginner",
+  problem: "Hot brewing brings out acid and bitterness you do not want. You want a smooth, sweet concentrate that keeps in the fridge for days.",
+  keyIdea: "Cold water extracts slowly and selectively: less acid and bitterness, more sweetness, and no heat required.",
+  youWillLearn: [
+    "Why low temperature slows extraction",
+    "How the coarse grind prevents over-extraction",
+    "The concentrate versus ready-to-drink ratios",
+    "How to filter and store a batch"
+  ],
   overview: [
     { label: "Brew time", value: "12 - 24 h" },
     { label: "Grind size", value: "Coarse" },

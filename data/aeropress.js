@@ -5,6 +5,17 @@ window.BREW_METHODS["aeropress"] = {
   badge: "PRESSURE",
   tagline: "Plunger pressure brewer",
   description: "Coffee and water steep briefly in a plastic chamber, then a plunger is pushed down to force the brew through a small paper filter. Gentle pressure and a short steep give a clean, low-acid cup in about two minutes.",
+  chapter: "Pressure",
+  duration: "2 min",
+  level: "Intermediate",
+  problem: "You want one clean cup, fast, with less bitterness than a French press and no machine. Hand pressure gives control without complexity.",
+  keyIdea: "A gentle press forces water through a paper filter under mild pressure, combining immersion and percolation in one short brew.",
+  youWillLearn: [
+    "How plunging pressure speeds extraction",
+    "Why lower water temperature tames bitterness",
+    "How paper filtration leaves a clean cup",
+    "When to stop pressing at the hiss"
+  ],
   overview: [
     { label: "Brew time", value: "~2:00" },
     { label: "Grind size", value: "Medium-fine" },

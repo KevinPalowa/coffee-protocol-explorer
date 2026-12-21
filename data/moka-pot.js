@@ -5,6 +5,17 @@ window.BREW_METHODS["moka-pot"] = {
   badge: "STOVETOP",
   tagline: "Steam-pressure stovetop brewer",
   description: "A three-chamber pot sits on a stove: water in the base boils and builds about 1.5 bar of steam pressure, which pushes the water up through a metal basket of coffee into the top chamber. It makes a strong, concentrated brew somewhere between drip and espresso.",
+  chapter: "Pressure",
+  duration: "5 min",
+  level: "Beginner",
+  problem: "You want espresso-strength coffee at home without a machine. Steam pressure can deliver it, but heat the pot wrong and the cup turns bitter and metallic.",
+  keyIdea: "Steam pressure, not gravity, pushes water up through the coffee. Heat control is your only brew variable.",
+  youWillLearn: [
+    "How steam pressure drives the brew",
+    "Why the basket must not be tamped",
+    "When to stop the brew to avoid bitterness",
+    "The ratio that keeps moka pot balanced"
+  ],
   overview: [
     { label: "Brew time", value: "4 - 5 min" },
     { label: "Grind size", value: "Fine (coarser than espresso)" },

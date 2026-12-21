@@ -5,6 +5,17 @@ window.BREW_METHODS["espresso"] = {
   badge: "PRESSURE",
   tagline: "9 bar pump shot",
   description: "A machine forces water heated to 90-96 C through a tightly packed bed of very fine coffee at 9 bar of pressure. The 25-30 second shot yields a concentrated, syrupy coffee topped with a layer of golden crema.",
+  chapter: "Pressure",
+  duration: "1 min",
+  level: "Advanced",
+  problem: "A shot runs too fast or too slow, tasting sour or ashy. Nine bars of pressure expose every grind and dose mistake in a matter of seconds.",
+  keyIdea: "Nine bars of pressure compress about 25 seconds of extraction into one dense shot, so small input errors become large taste errors.",
+  youWillLearn: [
+    "Why grind size is the main lever",
+    "How dose, distribution and tamp interact",
+    "What a 25 to 30 second shot should look like",
+    "How crema signals a fresh, even extraction"
+  ],
   overview: [
     { label: "Brew time", value: "25 - 30 s" },
     { label: "Grind size", value: "Very fine" },

@@ -16,6 +16,7 @@
     </div>
     <div class="topbar__right">
       <span class="topbar__mode" id="now-brewing"></span>
+      <button class="search-trigger" id="search-trigger" type="button">Search methods <kbd>Ctrl K</kbd></button>
     </div>
   </header>
 
@@ -33,33 +34,61 @@
 
     <main class="detail">
       <section class="method-head">
-        <p class="method-badge" id="method-badge"></p>
+        <p class="method-breadcrumb" id="method-breadcrumb"></p>
         <h1 class="method-name" id="method-name"></h1>
+        <p class="method-meta" id="method-meta"></p>
         <p class="method-desc" id="method-desc"></p>
       </section>
 
+      <section class="problem">
+        <h2 class="section-label">Problem</h2>
+        <p class="problem__text" id="method-problem"></p>
+      </section>
+
+      <section class="keyidea">
+        <h2 class="section-label">Key idea</h2>
+        <p class="keyidea__text" id="method-keyidea"></p>
+      </section>
+
+      <section class="flow">
+        <h2 class="section-label">Brew flow</h2>
+        <div class="flow-controls">
+          <button class="btn btn--small" id="flow-replay" type="button">Replay</button>
+          <button class="btn btn--small" id="flow-pause" type="button">Pause</button>
+          <span class="flow-hints">← → step · R replay · Space pause</span>
+        </div>
+        <div class="flow-container" id="flow-container"></div>
+      </section>
+
       <section class="facts">
-        <h2 class="section-label">BREW PROTOCOL</h2>
+        <h2 class="section-label">Brew protocol</h2>
         <div class="facts__grid" id="facts"></div>
       </section>
 
       <section class="steps">
-        <h2 class="section-label">BREW SEQUENCE</h2>
+        <h2 class="section-label">Brew sequence</h2>
         <ol class="step-list" id="step-list"></ol>
       </section>
 
       <section class="step-detail" id="step-detail"></section>
 
-      <section class="flow">
-        <h2 class="section-label">BREW FLOW</h2>
-        <div class="flow-container" id="flow-container"></div>
-      </section>
-
       <section class="log">
-        <h2 class="section-label">BREW LOG</h2>
+        <h2 class="section-label">Brew log</h2>
         <div class="log-container" id="log-container"></div>
       </section>
+
+      <section class="learn">
+        <h2 class="section-label">You will learn</h2>
+        <ul class="learn-list" id="method-learn"></ul>
+      </section>
     </main>
+  </div>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-box">
+      <input class="search-input" id="search-input" type="text" placeholder="Search methods..." autocomplete="off">
+      <ul class="search-results" id="search-results"></ul>
+    </div>
   </div>
 
   <script src="data/v60.js"></script>

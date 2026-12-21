@@ -18,6 +18,12 @@ The file must do nothing else. No DOM access, no console logging, no other globa
 | badge | string | short category label, e.g. "POUR OVER" (uppercase) |
 | tagline | string | one short phrase, e.g. "Cone pour over" |
 | description | string | 1-2 sentences of plain explanation |
+| chapter | string | grouping category, e.g. "Pour Over", "Pressure", "Immersion" |
+| duration | string | total brew time, e.g. "3 min" |
+| level | string | difficulty, e.g. "Beginner" |
+| problem | string | 1-2 sentences framing the brew problem this method solves |
+| keyIdea | string | 1-2 sentence core insight, rendered as a callout |
+| youWillLearn | array | 3-5 short learning objective strings |
 
 `overview` is an array of `{ label, value }` key facts, 5-7 rows. Pick the subset that applies and keep this order:
 

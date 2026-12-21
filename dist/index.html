@@ -393,6 +393,63 @@ body {
 .flow-legend__swatch--active { background: var(--accent); }
 .flow-legend__swatch--ahead { background: var(--line); }
 
+/* Lesson header */
+.method-breadcrumb { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--done); margin-bottom: 8px; text-transform: uppercase; }
+.method-meta { display: flex; gap: 12px; margin: 10px 0 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.meta-item:not(:first-child) { border-left: 1px solid var(--line); padding-left: 12px; }
+
+/* Problem and key idea */
+.problem__text { color: var(--muted); max-width: 660px; }
+.keyidea__text {
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-2);
+  border-radius: 0 10px 10px 0;
+  color: var(--crema);
+  max-width: 680px;
+}
+
+/* Flow controls */
+.flow-controls { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; }
+.flow-hints { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: 0.04em; }
+.btn--small { padding: 6px 14px; font-size: 11px; }
+
+/* You will learn */
+.learn-list { list-style: none; display: flex; flex-direction: column; gap: 9px; max-width: 640px; }
+.learn-list li { position: relative; padding-left: 20px; color: var(--ink); }
+.learn-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 2px; background: var(--done); }
+
+/* Chapter headers in sidebar */
+.chapter { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 12px 6px; }
+.chapter:first-child { padding-top: 6px; }
+.chapter__label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+.chapter__count { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+
+/* Search */
+.search-trigger {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
+  color: var(--muted); background: var(--bg-3);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  cursor: pointer;
+}
+.search-trigger:hover { color: var(--ink); border-color: var(--faint); }
+.search-trigger kbd { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--faint); }
+.search-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(10, 8, 6, 0.72); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 0;
+}
+.search-overlay[hidden] { display: none; }
+.search-box { width: min(560px, 100%); background: var(--bg-3); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.search-input { width: 100%; padding: 14px 16px; background: transparent; border: none; border-bottom: 1px solid var(--line); color: var(--ink); font-family: var(--sans); font-size: 16px; outline: none; }
+.search-results { list-style: none; max-height: 320px; overflow-y: auto; }
+.search-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.search-result:hover { background: var(--bg-2); }
+.search-result__name { color: var(--ink); }
+.search-result__chapter { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+.search-empty { padding: 14px 16px; color: var(--faint); font-family: var(--mono); font-size: 12px; }
+
 @media (max-width: 820px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
@@ -413,6 +470,7 @@ body {
     </div>
     <div class="topbar__right">
       <span class="topbar__mode" id="now-brewing"></span>
+      <button class="search-trigger" id="search-trigger" type="button">Search methods <kbd>Ctrl K</kbd></button>
     </div>
   </header>
 
@@ -430,33 +488,61 @@ body {
 
     <main class="detail">
       <section class="method-head">
-        <p class="method-badge" id="method-badge"></p>
+        <p class="method-breadcrumb" id="method-breadcrumb"></p>
         <h1 class="method-name" id="method-name"></h1>
+        <p class="method-meta" id="method-meta"></p>
         <p class="method-desc" id="method-desc"></p>
       </section>
 
+      <section class="problem">
+        <h2 class="section-label">Problem</h2>
+        <p class="problem__text" id="method-problem"></p>
+      </section>
+
+      <section class="keyidea">
+        <h2 class="section-label">Key idea</h2>
+        <p class="keyidea__text" id="method-keyidea"></p>
+      </section>
+
+      <section class="flow">
+        <h2 class="section-label">Brew flow</h2>
+        <div class="flow-controls">
+          <button class="btn btn--small" id="flow-replay" type="button">Replay</button>
+          <button class="btn btn--small" id="flow-pause" type="button">Pause</button>
+          <span class="flow-hints">← → step · R replay · Space pause</span>
+        </div>
+        <div class="flow-container" id="flow-container"></div>
+      </section>
+
       <section class="facts">
-        <h2 class="section-label">BREW PROTOCOL</h2>
+        <h2 class="section-label">Brew protocol</h2>
         <div class="facts__grid" id="facts"></div>
       </section>
 
       <section class="steps">
-        <h2 class="section-label">BREW SEQUENCE</h2>
+        <h2 class="section-label">Brew sequence</h2>
         <ol class="step-list" id="step-list"></ol>
       </section>
 
       <section class="step-detail" id="step-detail"></section>
 
-      <section class="flow">
-        <h2 class="section-label">BREW FLOW</h2>
-        <div class="flow-container" id="flow-container"></div>
-      </section>
-
       <section class="log">
-        <h2 class="section-label">BREW LOG</h2>
+        <h2 class="section-label">Brew log</h2>
         <div class="log-container" id="log-container"></div>
       </section>
+
+      <section class="learn">
+        <h2 class="section-label">You will learn</h2>
+        <ul class="learn-list" id="method-learn"></ul>
+      </section>
     </main>
+  </div>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-box">
+      <input class="search-input" id="search-input" type="text" placeholder="Search methods..." autocomplete="off">
+      <ul class="search-results" id="search-results"></ul>
+    </div>
   </div>
 
   <script>
@@ -467,6 +553,17 @@ window.BREW_METHODS["v60"] = {
   badge: "POUR OVER",
   tagline: "Cone pour over",
   description: "A Hario V60 cone holds a paper filter above a cup or carafe. Hot water is poured by hand in stages and gravity pulls it through the coffee bed. The conical shape and one large hole put flow control in the pour itself, so it rewards a steady hand.",
+  chapter: "Pour Over",
+  duration: "3 min",
+  level: "Beginner",
+  problem: "Your pour-over either stalls and turns bitter, or drains too fast and tastes weak. Total control means every choice, from grind to pour speed, changes the cup.",
+  keyIdea: "Flow rate is the recipe. The cone has one large hole, so you, not the brewer, decide how fast water passes through the bed.",
+  youWillLearn: [
+    "Why the bloom releases gas before extraction",
+    "How pour speed controls flow rate",
+    "The ratio and grind that suit a paper cone",
+    "What a flat, even bed tells you about the brew"
+  ],
   overview: [
     { label: "Brew time", value: "2:30 - 3:30" },
     { label: "Grind size", value: "Medium-fine" },
@@ -536,6 +633,17 @@ window.BREW_METHODS["moka-pot"] = {
   badge: "STOVETOP",
   tagline: "Steam-pressure stovetop brewer",
   description: "A three-chamber pot sits on a stove: water in the base boils and builds about 1.5 bar of steam pressure, which pushes the water up through a metal basket of coffee into the top chamber. It makes a strong, concentrated brew somewhere between drip and espresso.",
+  chapter: "Pressure",
+  duration: "5 min",
+  level: "Beginner",
+  problem: "You want espresso-strength coffee at home without a machine. Steam pressure can deliver it, but heat the pot wrong and the cup turns bitter and metallic.",
+  keyIdea: "Steam pressure, not gravity, pushes water up through the coffee. Heat control is your only brew variable.",
+  youWillLearn: [
+    "How steam pressure drives the brew",
+    "Why the basket must not be tamped",
+    "When to stop the brew to avoid bitterness",
+    "The ratio that keeps moka pot balanced"
+  ],
   overview: [
     { label: "Brew time", value: "4 - 5 min" },
     { label: "Grind size", value: "Fine (coarser than espresso)" },
@@ -603,6 +711,17 @@ window.BREW_METHODS["espresso"] = {
   badge: "PRESSURE",
   tagline: "9 bar pump shot",
   description: "A machine forces water heated to 90-96 C through a tightly packed bed of very fine coffee at 9 bar of pressure. The 25-30 second shot yields a concentrated, syrupy coffee topped with a layer of golden crema.",
+  chapter: "Pressure",
+  duration: "1 min",
+  level: "Advanced",
+  problem: "A shot runs too fast or too slow, tasting sour or ashy. Nine bars of pressure expose every grind and dose mistake in a matter of seconds.",
+  keyIdea: "Nine bars of pressure compress about 25 seconds of extraction into one dense shot, so small input errors become large taste errors.",
+  youWillLearn: [
+    "Why grind size is the main lever",
+    "How dose, distribution and tamp interact",
+    "What a 25 to 30 second shot should look like",
+    "How crema signals a fresh, even extraction"
+  ],
   overview: [
     { label: "Brew time", value: "25 - 30 s" },
     { label: "Grind size", value: "Very fine" },
@@ -669,6 +788,17 @@ window.BREW_METHODS["cold-brew"] = {
   badge: "COLD BREW",
   tagline: "Iced immersion concentrate",
   description: "Coarse coffee steeps in cold water for hours instead of minutes. The low temperature and long contact time pull out sweetness while leaving most acids and bitterness behind, producing a smooth concentrate that is diluted over ice.",
+  chapter: "Immersion",
+  duration: "12-24 h",
+  level: "Beginner",
+  problem: "Hot brewing brings out acid and bitterness you do not want. You want a smooth, sweet concentrate that keeps in the fridge for days.",
+  keyIdea: "Cold water extracts slowly and selectively: less acid and bitterness, more sweetness, and no heat required.",
+  youWillLearn: [
+    "Why low temperature slows extraction",
+    "How the coarse grind prevents over-extraction",
+    "The concentrate versus ready-to-drink ratios",
+    "How to filter and store a batch"
+  ],
   overview: [
     { label: "Brew time", value: "12 - 24 h" },
     { label: "Grind size", value: "Coarse" },
@@ -738,6 +868,17 @@ window.BREW_METHODS["french-press"] = {
   badge: "IMMERSION",
   tagline: "Immersion press pot",
   description: "Coarse coffee steeps fully submerged in hot water inside a glass carafe. A metal mesh plunger is then pressed down to separate the grounds, leaving a full-bodied cup with more oils and fine sediment than a paper-filtered brew.",
+  chapter: "Immersion",
+  duration: "4 min",
+  level: "Beginner",
+  problem: "Your cup has silt at the bottom and turns bitter as it sits. Full immersion is forgiving, but the metal mesh lets fine particles through.",
+  keyIdea: "Coffee and water sit together the whole time, so extraction is even and hard to overdo, but the mesh filter leaves fines behind.",
+  youWillLearn: [
+    "Why immersion forgives grind mistakes",
+    "How the 4 minute steep balances extraction",
+    "Why you plunge slowly to keep silt down",
+    "The coarse grind that suits a mesh filter"
+  ],
   overview: [
     { label: "Brew time", value: "4:00" },
     { label: "Grind size", value: "Coarse" },
@@ -813,6 +954,17 @@ window.BREW_METHODS["aeropress"] = {
   badge: "PRESSURE",
   tagline: "Plunger pressure brewer",
   description: "Coffee and water steep briefly in a plastic chamber, then a plunger is pushed down to force the brew through a small paper filter. Gentle pressure and a short steep give a clean, low-acid cup in about two minutes.",
+  chapter: "Pressure",
+  duration: "2 min",
+  level: "Intermediate",
+  problem: "You want one clean cup, fast, with less bitterness than a French press and no machine. Hand pressure gives control without complexity.",
+  keyIdea: "A gentle press forces water through a paper filter under mild pressure, combining immersion and percolation in one short brew.",
+  youWillLearn: [
+    "How plunging pressure speeds extraction",
+    "Why lower water temperature tames bitterness",
+    "How paper filtration leaves a clean cup",
+    "When to stop pressing at the hiss"
+  ],
   overview: [
     { label: "Brew time", value: "~2:00" },
     { label: "Grind size", value: "Medium-fine" },
@@ -1100,6 +1252,7 @@ window.BREW_METHODS["aeropress"] = {
 (function () {
   "use strict";
 
+  var CHAPTER_ORDER = ["Pour Over", "Pressure", "Immersion"];
   var ORDER = ["v60", "moka-pot", "espresso", "cold-brew", "french-press", "aeropress"];
   var methods = window.BREW_METHODS || {};
   var ids = ORDER.filter(function (id) { return methods[id]; });
@@ -1109,14 +1262,27 @@ window.BREW_METHODS["aeropress"] = {
 
   var currentId = ids[0] || null;
   var activeStep = 0;
+  var paused = false;
 
   function $(sel) { return document.querySelector(sel); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function isDone(id) { return localStorage.getItem("brew:done:" + id) === "1"; }
+
+  function chapters() {
+    var map = {};
+    ids.forEach(function (id) {
+      var ch = (methods[id] && methods[id].chapter) || "Other";
+      (map[ch] = map[ch] || []).push(id);
+    });
+    var names = CHAPTER_ORDER.filter(function (c) { return map[c]; });
+    Object.keys(map).forEach(function (c) {
+      if (names.indexOf(c) === -1) names.push(c);
+    });
+    return names.map(function (c) { return { name: c, ids: map[c] }; });
+  }
 
   function renderProgress() {
-    var done = 0;
-    ids.forEach(function (id) {
-      if (localStorage.getItem("brew:done:" + id) === "1") done++;
-    });
+    var done = ids.filter(isDone).length;
     var pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
     $("#progress-fill").style.width = pct + "%";
     $("#progress-count").textContent = done + " / " + ids.length + " COMPLETE";
@@ -1125,24 +1291,42 @@ window.BREW_METHODS["aeropress"] = {
   function renderList() {
     var nav = $("#method-list");
     nav.innerHTML = "";
-    ids.forEach(function (id) {
-      var m = methods[id];
-      var btn = document.createElement("button");
-      btn.className = "method-item" + (id === currentId ? " is-active" : "");
-      var name = document.createElement("span");
-      name.className = "method-item__name";
-      name.textContent = m.name;
-      var meta = document.createElement("span");
-      meta.className = "method-item__meta";
-      meta.textContent = m.badge + "  ·  " + m.steps.length + " steps";
-      btn.appendChild(name);
-      btn.appendChild(meta);
-      btn.addEventListener("click", function () {
-        currentId = id;
-        activeStep = 0;
-        render();
+    var chs = chapters();
+    var chNum = 1;
+    chs.forEach(function (ch) {
+      var head = document.createElement("div");
+      head.className = "chapter";
+      var label = document.createElement("span");
+      label.className = "chapter__label";
+      var done = ch.ids.filter(isDone).length;
+      label.textContent = pad2(chNum) + ". " + ch.name.toUpperCase();
+      var count = document.createElement("span");
+      count.className = "chapter__count";
+      count.textContent = done + "/" + ch.ids.length;
+      head.appendChild(label);
+      head.appendChild(count);
+      nav.appendChild(head);
+
+      ch.ids.forEach(function (id) {
+        var m = methods[id];
+        var btn = document.createElement("button");
+        btn.className = "method-item" + (id === currentId ? " is-active" : "");
+        var name = document.createElement("span");
+        name.className = "method-item__name";
+        name.textContent = m.name;
+        var meta = document.createElement("span");
+        meta.className = "method-item__meta";
+        meta.textContent = m.steps.length + " steps";
+        btn.appendChild(name);
+        btn.appendChild(meta);
+        btn.addEventListener("click", function () {
+          currentId = id;
+          activeStep = 0;
+          render();
+        });
+        nav.appendChild(btn);
       });
-      nav.appendChild(btn);
+      chNum++;
     });
   }
 
@@ -1241,7 +1425,7 @@ window.BREW_METHODS["aeropress"] = {
     nav.className = "step-detail__nav";
     var prev = document.createElement("button");
     prev.className = "btn";
-    prev.textContent = "Prev";
+    prev.textContent = "Back";
     prev.disabled = activeStep === 0;
     prev.addEventListener("click", function () {
       if (activeStep > 0) { activeStep--; render(); }
@@ -1269,16 +1453,53 @@ window.BREW_METHODS["aeropress"] = {
     var m = methods[currentId];
     if (window.BrewFlow) window.BrewFlow.render($("#flow-container"), m, activeStep);
     if (window.BrewLog) window.BrewLog.render($("#log-container"), m, activeStep);
+    paused = false;
+    $("#flow-pause").textContent = "Pause";
   }
 
   function render() {
-    if (!currentId) { return; }
+    if (!currentId) return;
     var m = methods[currentId];
     document.title = m.name + " · Brew Protocol";
-    $("#method-badge").textContent = m.badge;
+
+    var chs = chapters();
+    var chIdx = 0;
+    var methodIdxInChapter = 1;
+    var methodTotalInChapter = 0;
+    for (var ci = 0; ci < chs.length; ci++) {
+      var pos = chs[ci].ids.indexOf(currentId);
+      if (pos !== -1) {
+        chIdx = ci;
+        methodIdxInChapter = pos + 1;
+        methodTotalInChapter = chs[ci].ids.length;
+      }
+    }
+    $("#method-breadcrumb").textContent =
+      pad2(chIdx + 1) + ". " + m.chapter + " / Method " + methodIdxInChapter + " of " + methodTotalInChapter;
     $("#method-name").textContent = m.name;
+
+    var meta = $("#method-meta");
+    meta.innerHTML = "";
+    [m.duration, m.level, m.steps.length + " steps"].forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "meta-item";
+      s.textContent = t;
+      meta.appendChild(s);
+    });
+
     $("#method-desc").textContent = m.description;
-    $("#now-brewing").textContent = "NOW BREWING  " + m.name.toUpperCase() + "  ·  " + m.badge;
+    $("#method-problem").textContent = m.problem || "";
+    $("#method-keyidea").textContent = m.keyIdea || "";
+    $("#now-brewing").textContent = "NOW BREWING  " + m.name.toUpperCase();
+
+    var learn = $("#method-learn");
+    learn.innerHTML = "";
+    (m.youWillLearn || []).forEach(function (t) {
+      var li = document.createElement("li");
+      li.textContent = t;
+      learn.appendChild(li);
+    });
+
     renderList();
     renderFacts();
     renderSteps();
@@ -1286,6 +1507,107 @@ window.BREW_METHODS["aeropress"] = {
     renderFlow();
     renderProgress();
   }
+
+  function advance() {
+    var m = methods[currentId];
+    if (!m) return;
+    if (activeStep < m.steps.length - 1) {
+      activeStep++;
+    } else {
+      localStorage.setItem("brew:done:" + currentId, "1");
+      var idx = ids.indexOf(currentId);
+      if (idx < ids.length - 1) { currentId = ids[idx + 1]; activeStep = 0; }
+    }
+    render();
+  }
+
+  function rewind() {
+    if (activeStep > 0) { activeStep--; render(); }
+  }
+
+  // Flow controls
+  $("#flow-replay").addEventListener("click", function () { activeStep = 0; render(); });
+  $("#flow-pause").addEventListener("click", function () {
+    var svg = $("#flow-container svg");
+    if (!svg) return;
+    if (!paused) {
+      if (svg.pauseAnimations) svg.pauseAnimations();
+      paused = true;
+      $("#flow-pause").textContent = "Play";
+    } else {
+      if (svg.unpauseAnimations) svg.unpauseAnimations();
+      paused = false;
+      $("#flow-pause").textContent = "Pause";
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", function (e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "ArrowRight") { e.preventDefault(); advance(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); rewind(); }
+    else if (e.key === " ") { e.preventDefault(); $("#flow-pause").click(); }
+    else if (e.key === "r" || e.key === "R") {
+      if (!e.metaKey && !e.ctrlKey) { activeStep = 0; render(); }
+    }
+  });
+
+  // Search
+  var overlay = $("#search-overlay");
+  var input = $("#search-input");
+  function openSearch() {
+    overlay.hidden = false;
+    input.value = "";
+    renderSearch("");
+    input.focus();
+  }
+  function closeSearch() { overlay.hidden = true; }
+  function renderSearch(q) {
+    var results = $("#search-results");
+    results.innerHTML = "";
+    var ql = q.trim().toLowerCase();
+    var out = [];
+    ids.forEach(function (id) {
+      var m = methods[id];
+      var stepTitles = (m.steps || []).map(function (s) { return s.title; }).join(" ");
+      var hay = (m.name + " " + m.chapter + " " + m.badge + " " + m.description + " " + stepTitles).toLowerCase();
+      if (!ql || hay.indexOf(ql) !== -1) out.push({ id: id, name: m.name, chapter: m.chapter });
+    });
+    if (!out.length) {
+      var li = document.createElement("li");
+      li.className = "search-empty";
+      li.textContent = "No matches";
+      results.appendChild(li);
+      return;
+    }
+    out.forEach(function (r) {
+      var li = document.createElement("li");
+      li.className = "search-result";
+      var name = document.createElement("span");
+      name.className = "search-result__name";
+      name.textContent = r.name;
+      var ch = document.createElement("span");
+      ch.className = "search-result__chapter";
+      ch.textContent = r.chapter;
+      li.appendChild(name);
+      li.appendChild(ch);
+      li.addEventListener("click", function () {
+        currentId = r.id;
+        activeStep = 0;
+        closeSearch();
+        render();
+      });
+      results.appendChild(li);
+    });
+  }
+  input.addEventListener("input", function () { renderSearch(input.value); });
+  $("#search-trigger").addEventListener("click", openSearch);
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); openSearch(); }
+    else if (e.key === "Escape") { closeSearch(); }
+  });
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSearch(); });
 
   render();
 })();

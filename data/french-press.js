@@ -5,6 +5,17 @@ window.BREW_METHODS["french-press"] = {
   badge: "IMMERSION",
   tagline: "Immersion press pot",
   description: "Coarse coffee steeps fully submerged in hot water inside a glass carafe. A metal mesh plunger is then pressed down to separate the grounds, leaving a full-bodied cup with more oils and fine sediment than a paper-filtered brew.",
+  chapter: "Immersion",
+  duration: "4 min",
+  level: "Beginner",
+  problem: "Your cup has silt at the bottom and turns bitter as it sits. Full immersion is forgiving, but the metal mesh lets fine particles through.",
+  keyIdea: "Coffee and water sit together the whole time, so extraction is even and hard to overdo, but the mesh filter leaves fines behind.",
+  youWillLearn: [
+    "Why immersion forgives grind mistakes",
+    "How the 4 minute steep balances extraction",
+    "Why you plunge slowly to keep silt down",
+    "The coarse grind that suits a mesh filter"
+  ],
   overview: [
     { label: "Brew time", value: "4:00" },
     { label: "Grind size", value: "Coarse" },
