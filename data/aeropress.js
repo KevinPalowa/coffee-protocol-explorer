@@ -53,7 +53,7 @@ window.BREW_METHODS["aeropress"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Chamber", "Cup"]
+    nodes: [{ name: "Kettle", detail: "85-90 C" }, { name: "Grounds", detail: "medium-fine" }, { name: "Chamber", detail: "plunge ~2 min" }, { name: "Cup", detail: "clean cup" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Chamber", event: "Rinse filter", amount: "20 g" },

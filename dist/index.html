@@ -359,16 +359,39 @@ body {
 }
 .brew-log td.is-event { color: var(--crema); }
 .brew-log tr:last-child td { border-bottom: none; }
+.brew-log tr.is-live td { background: rgba(226, 164, 92, 0.09); }
+.brew-log tr.is-live td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.brew-log tr.is-ahead td { opacity: 0.35; }
 
 /* Flow SVG */
 .brew-flow { width: 100%; height: auto; display: block; }
-.brew-flow .node-box { fill: var(--bg-3); stroke: var(--line); }
-.brew-flow .node-box.is-active { stroke: var(--accent); }
-.brew-flow .node-label { fill: var(--ink); font-family: var(--mono); font-size: 12px; }
+.brew-flow .node-box { fill: var(--bg-3); stroke: var(--line); stroke-width: 1.5; }
+.brew-flow .node-box.is-active { stroke: var(--accent); stroke-width: 2; }
+.brew-flow .node-box.is-done { stroke: var(--done); }
+.brew-flow .node-label { fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
 .brew-flow .node-label.is-active { fill: var(--accent); }
+.brew-flow .node-label.is-done { fill: var(--done); }
+.brew-flow .node-detail { fill: var(--faint); font-family: var(--mono); font-size: 9.5px; }
+.brew-flow .node-detail.is-active { fill: var(--muted); }
 .brew-flow .edge { stroke: var(--line); stroke-width: 2; }
-.brew-flow .edge.is-active { stroke: var(--accent); }
+.brew-flow .edge.is-done { stroke: var(--done); }
 .brew-flow .dot { fill: var(--accent); }
+.brew-flow .dot--live { fill: var(--crema); }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-flow .node-box.is-active { animation: nodePulse 2s ease-in-out infinite; }
+}
+@keyframes nodePulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+/* Flow legend */
+.flow-legend { display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+.flow-legend__item { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--muted); }
+.flow-legend__swatch { width: 9px; height: 9px; border-radius: 3px; }
+.flow-legend__swatch--done { background: var(--done); }
+.flow-legend__swatch--active { background: var(--accent); }
+.flow-legend__swatch--ahead { background: var(--line); }
 
 @media (max-width: 820px) {
   .layout { grid-template-columns: 1fr; }
@@ -492,7 +515,7 @@ window.BREW_METHODS["v60"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Paper Filter", "Carafe"]
+    nodes: [{ name: "Kettle", detail: "92-96 C" }, { name: "Grounds", detail: "15 g medium-fine" }, { name: "Paper Filter", detail: "paper cone" }, { name: "Carafe", detail: "225 g yield" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Paper Filter", event: "Rinse and preheat", amount: "50 g" },
@@ -560,7 +583,7 @@ window.BREW_METHODS["moka-pot"] = {
     }
   ],
   flow: {
-    nodes: ["Boiler", "Coffee Basket", "Top Chamber"]
+    nodes: [{ name: "Boiler", detail: "water to valve" }, { name: "Coffee Basket", detail: "fine, no tamp" }, { name: "Top Chamber", detail: "steam ~1.5 bar" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Boiler", event: "Fill to safety valve", amount: "150 g" },
@@ -626,7 +649,7 @@ window.BREW_METHODS["espresso"] = {
     }
   ],
   flow: {
-    nodes: ["Boiler", "Puck", "Portafilter", "Cup"]
+    nodes: [{ name: "Boiler", detail: "9 bar, 90-96 C" }, { name: "Puck", detail: "18 g very fine" }, { name: "Portafilter", detail: "tamped level" }, { name: "Cup", detail: "36 g in 25-30 s" }]
   },
   log: [
     { time: "0:00", from: "Grinder", to: "Puck", event: "Grind and dose", amount: "18 g" },
@@ -694,7 +717,7 @@ window.BREW_METHODS["cold-brew"] = {
     }
   ],
   flow: {
-    nodes: ["Cold Water", "Grounds", "Steep Jar", "Strainer", "Glass"]
+    nodes: [{ name: "Cold Water", detail: "room temp" }, { name: "Grounds", detail: "coarse" }, { name: "Steep Jar", detail: "12-24 h" }, { name: "Strainer", detail: "paper or mesh" }, { name: "Glass", detail: "over ice" }]
   },
   log: [
     { time: "0:00", from: "Grinder", to: "Grounds", event: "Coarse grind", amount: "100 g" },
@@ -769,7 +792,7 @@ window.BREW_METHODS["french-press"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Press Carafe", "Cup"]
+    nodes: [{ name: "Kettle", detail: "92-96 C" }, { name: "Grounds", detail: "coarse" }, { name: "Press Carafe", detail: "steep 4 min" }, { name: "Cup", detail: "1:15" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Press Carafe", event: "Preheat and rinse", amount: "100 g" },
@@ -838,7 +861,7 @@ window.BREW_METHODS["aeropress"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Chamber", "Cup"]
+    nodes: [{ name: "Kettle", detail: "85-90 C" }, { name: "Grounds", detail: "medium-fine" }, { name: "Chamber", detail: "plunge ~2 min" }, { name: "Cup", detail: "clean cup" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Chamber", event: "Rinse filter", amount: "20 g" },
@@ -872,18 +895,24 @@ window.BREW_METHODS["aeropress"] = {
       .replace(/'/g, "&#39;");
   }
 
-  // Layout constants for the SVG flow diagram (mono font is ~12px).
-  var CHAR_W = 7.6;    // approximate advance width of one mono glyph
-  var BOX_PAD_X = 18;  // horizontal padding inside each rounded box
-  var BOX_H = 46;      // box height
-  var BOX_MIN_W = 72;  // minimum box width
-  var BOX_RX = 12;     // corner radius
-  var GAP = 64;        // gap between boxes (space for the edge)
-  var PAD = 20;        // outer padding left/right
-  var SVG_H = 90;      // viewBox height
-  var DOT_R = 4;       // animated dot radius
+  var CHAR_W = 7.6;    // approximate advance width of the node-name mono glyph
+  var DETAIL_W = 6.3;  // detail line is a smaller font
+  var BOX_PAD_X = 16;
+  var BOX_H = 54;
+  var BOX_MIN_W = 84;
+  var BOX_RX = 12;
+  var GAP = 68;
+  var PAD = 20;
+  var SVG_H = 100;
+  var DOT_R = 4;
 
-  // Resolve the active node index for a given step.
+  function norm(node) {
+    if (node && typeof node === "object") {
+      return { name: node.name || "", detail: node.detail || "" };
+    }
+    return { name: node == null ? "" : String(node), detail: "" };
+  }
+
   function computeActive(step, i, stepsLen, nodeCount) {
     if (step && typeof step.stage === "number" && isFinite(step.stage)) {
       var s = Math.round(step.stage);
@@ -908,31 +937,29 @@ window.BREW_METHODS["aeropress"] = {
       }
 
       var n = nodes.length;
+      var items = [];
       var i;
+      for (i = 0; i < n; i++) {
+        items.push(norm(nodes[i]));
+      }
 
-      // Active node comes from the active step (stage if set, else mapped).
       var steps = (method && method.steps) || [];
       var active = -1;
       if (steps.length) {
-        var idx = activeStepIndex;
-        if (typeof idx !== "number") {
-          idx = 0;
-        }
+        var idx = typeof activeStepIndex === "number" ? activeStepIndex : 0;
         if (idx >= 0 && idx < steps.length) {
           active = computeActive(steps[idx], idx, steps.length, n);
         }
       }
 
-      // Widths and horizontal layout.
       var widths = [];
       var boxLeft = [];
       var total = PAD;
       var cursor = PAD;
       for (i = 0; i < n; i++) {
-        var w = String(nodes[i] == null ? "" : nodes[i]).length * CHAR_W + BOX_PAD_X * 2;
-        if (w < BOX_MIN_W) {
-          w = BOX_MIN_W;
-        }
+        var nameW = items[i].name.length * CHAR_W + BOX_PAD_X * 2;
+        var detW = items[i].detail ? items[i].detail.length * DETAIL_W + BOX_PAD_X * 2 : 0;
+        var w = Math.max(nameW, detW, BOX_MIN_W);
         widths.push(w);
         boxLeft.push(cursor);
         cursor += w + GAP;
@@ -942,72 +969,88 @@ window.BREW_METHODS["aeropress"] = {
 
       var cy = SVG_H / 2;
       var top = cy - BOX_H / 2;
-      var out = [];
+      var reduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      var out = [];
       out.push(
         '<svg class="brew-flow" xmlns="http://www.w3.org/2000/svg" ' +
           'viewBox="0 0 ' + total + ' ' + SVG_H + '" preserveAspectRatio="xMidYMid meet">'
       );
 
-      // Edges between consecutive nodes; the edge into the active node is highlighted.
       for (i = 0; i < n - 1; i++) {
         var x1 = boxLeft[i] + widths[i];
         var x2 = boxLeft[i + 1];
-        var edgeCls = "edge";
-        if (i === active - 1) {
-          edgeCls += " is-active";
+        var cls = "edge";
+        if (active > 0 && i < active) {
+          cls += " is-done";
         }
         out.push(
-          '<line class="' + edgeCls + '" x1="' + x1 + '" y1="' + cy +
-            '" x2="' + x2 + '" y2="' + cy + '"/>'
+          '<line class="' + cls + '" x1="' + x1 + '" y1="' + cy + '" x2="' + x2 + '" y2="' + cy + '"/>'
         );
+        if (active > 0 && i < active) {
+          var dotCls = "dot" + (i === active - 1 ? " dot--live" : "");
+          out.push(
+            '<circle class="' + dotCls + '" r="' + DOT_R + '" cx="' + x1 + '" cy="' + cy + '">'
+          );
+          if (!reduced) {
+            out.push(
+              '<animate attributeName="cx" values="' + x1 + ';' + x2 + '" dur="1.3s" begin="' +
+                (i * 0.3) + 's" repeatCount="indefinite"/>'
+            );
+          }
+          out.push("</circle>");
+        }
       }
 
-      // Boxes and labels.
       for (i = 0; i < n; i++) {
         var boxCls = "node-box";
-        var lblCls = "node-label";
-        if (i === active) {
+        var nameCls = "node-label";
+        if (i < active) {
+          boxCls += " is-done";
+          nameCls += " is-done";
+        } else if (i === active) {
           boxCls += " is-active";
-          lblCls += " is-active";
+          nameCls += " is-active";
         }
         var cx = boxLeft[i] + widths[i] / 2;
         out.push(
           '<rect class="' + boxCls + '" x="' + boxLeft[i] + '" y="' + top +
             '" width="' + widths[i] + '" height="' + BOX_H + '" rx="' + BOX_RX + '"/>'
         );
-        out.push(
-          '<text class="' + lblCls + '" x="' + cx + '" y="' + (cy + 4) +
-            '" text-anchor="middle">' + esc(nodes[i]) + '</text>'
-        );
-      }
-
-      // Dot travelling along the active edge toward the active node.
-      if (active > 0) {
-        var reduced =
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var dx1 = boxLeft[active - 1] + widths[active - 1];
-        var dx2 = boxLeft[active];
-        out.push(
-          '<circle class="dot" r="' + DOT_R + '" cx="' + dx1 + '" cy="' + cy + '">'
-        );
-        if (!reduced) {
+        if (items[i].detail) {
           out.push(
-            '<animate attributeName="cx" values="' + dx1 + ';' + dx2 +
-              '" dur="1.2s" repeatCount="indefinite"/>'
+            '<text class="' + nameCls + '" x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle">' +
+              esc(items[i].name) + "</text>"
+          );
+          out.push(
+            '<text class="node-detail" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle">' +
+              esc(items[i].detail) + "</text>"
+          );
+        } else {
+          out.push(
+            '<text class="' + nameCls + '" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' +
+              esc(items[i].name) + "</text>"
           );
         }
-        out.push("</circle>");
       }
 
       out.push("</svg>");
+      out.push(
+        '<div class="flow-legend">' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--done"></span>Complete</span>' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--active"></span>Current stage</span>' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--ahead"></span>Up next</span>' +
+        "</div>"
+      );
+
       containerEl.innerHTML = out.join("");
     }
   };
 
   window.BrewLog = {
-    render: function (containerEl, method) {
+    render: function (containerEl, method, activeStepIndex) {
       if (!containerEl) {
         return;
       }
@@ -1015,6 +1058,13 @@ window.BREW_METHODS["aeropress"] = {
       if (!log || !log.length) {
         containerEl.innerHTML = "";
         return;
+      }
+
+      var steps = (method && method.steps) || [];
+      var visible = log.length;
+      if (steps.length) {
+        var idx = typeof activeStepIndex === "number" ? activeStepIndex : 0;
+        visible = Math.max(1, Math.round(((idx + 1) / steps.length) * log.length));
       }
 
       var out = [];
@@ -1025,7 +1075,13 @@ window.BREW_METHODS["aeropress"] = {
       out.push("<tbody>");
       for (var i = 0; i < log.length; i++) {
         var e = log[i] || {};
-        out.push("<tr>");
+        var rowCls = "";
+        if (i === visible - 1) {
+          rowCls = "is-live";
+        } else if (i > visible - 1) {
+          rowCls = "is-ahead";
+        }
+        out.push('<tr class="' + rowCls + '">');
         out.push("<td>" + esc(e.time) + "</td>");
         out.push("<td>" + esc(e.from) + "</td>");
         out.push("<td>" + esc(e.to) + "</td>");
@@ -1212,7 +1268,7 @@ window.BREW_METHODS["aeropress"] = {
   function renderFlow() {
     var m = methods[currentId];
     if (window.BrewFlow) window.BrewFlow.render($("#flow-container"), m, activeStep);
-    if (window.BrewLog) window.BrewLog.render($("#log-container"), m);
+    if (window.BrewLog) window.BrewLog.render($("#log-container"), m, activeStep);
   }
 
   function render() {

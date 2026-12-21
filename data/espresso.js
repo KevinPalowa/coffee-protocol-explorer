@@ -51,7 +51,7 @@ window.BREW_METHODS["espresso"] = {
     }
   ],
   flow: {
-    nodes: ["Boiler", "Puck", "Portafilter", "Cup"]
+    nodes: [{ name: "Boiler", detail: "9 bar, 90-96 C" }, { name: "Puck", detail: "18 g very fine" }, { name: "Portafilter", detail: "tamped level" }, { name: "Cup", detail: "36 g in 25-30 s" }]
   },
   log: [
     { time: "0:00", from: "Grinder", to: "Puck", event: "Grind and dose", amount: "18 g" },

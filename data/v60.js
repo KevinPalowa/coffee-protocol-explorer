@@ -53,7 +53,7 @@ window.BREW_METHODS["v60"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Paper Filter", "Carafe"]
+    nodes: [{ name: "Kettle", detail: "92-96 C" }, { name: "Grounds", detail: "15 g medium-fine" }, { name: "Paper Filter", detail: "paper cone" }, { name: "Carafe", detail: "225 g yield" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Paper Filter", event: "Rinse and preheat", amount: "50 g" },

@@ -53,7 +53,7 @@ window.BREW_METHODS["cold-brew"] = {
     }
   ],
   flow: {
-    nodes: ["Cold Water", "Grounds", "Steep Jar", "Strainer", "Glass"]
+    nodes: [{ name: "Cold Water", detail: "room temp" }, { name: "Grounds", detail: "coarse" }, { name: "Steep Jar", detail: "12-24 h" }, { name: "Strainer", detail: "paper or mesh" }, { name: "Glass", detail: "over ice" }]
   },
   log: [
     { time: "0:00", from: "Grinder", to: "Grounds", event: "Coarse grind", amount: "100 g" },

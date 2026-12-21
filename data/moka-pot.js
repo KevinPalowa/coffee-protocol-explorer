@@ -52,7 +52,7 @@ window.BREW_METHODS["moka-pot"] = {
     }
   ],
   flow: {
-    nodes: ["Boiler", "Coffee Basket", "Top Chamber"]
+    nodes: [{ name: "Boiler", detail: "water to valve" }, { name: "Coffee Basket", detail: "fine, no tamp" }, { name: "Top Chamber", detail: "steam ~1.5 bar" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Boiler", event: "Fill to safety valve", amount: "150 g" },

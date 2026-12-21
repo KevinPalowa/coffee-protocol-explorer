@@ -169,7 +169,7 @@
   function renderFlow() {
     var m = methods[currentId];
     if (window.BrewFlow) window.BrewFlow.render($("#flow-container"), m, activeStep);
-    if (window.BrewLog) window.BrewLog.render($("#log-container"), m);
+    if (window.BrewLog) window.BrewLog.render($("#log-container"), m, activeStep);
   }
 
   function render() {

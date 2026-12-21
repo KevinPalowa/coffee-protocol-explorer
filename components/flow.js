@@ -18,18 +18,24 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Layout constants for the SVG flow diagram (mono font is ~12px).
-  var CHAR_W = 7.6;    // approximate advance width of one mono glyph
-  var BOX_PAD_X = 18;  // horizontal padding inside each rounded box
-  var BOX_H = 46;      // box height
-  var BOX_MIN_W = 72;  // minimum box width
-  var BOX_RX = 12;     // corner radius
-  var GAP = 64;        // gap between boxes (space for the edge)
-  var PAD = 20;        // outer padding left/right
-  var SVG_H = 90;      // viewBox height
-  var DOT_R = 4;       // animated dot radius
+  var CHAR_W = 7.6;    // approximate advance width of the node-name mono glyph
+  var DETAIL_W = 6.3;  // detail line is a smaller font
+  var BOX_PAD_X = 16;
+  var BOX_H = 54;
+  var BOX_MIN_W = 84;
+  var BOX_RX = 12;
+  var GAP = 68;
+  var PAD = 20;
+  var SVG_H = 100;
+  var DOT_R = 4;
 
-  // Resolve the active node index for a given step.
+  function norm(node) {
+    if (node && typeof node === "object") {
+      return { name: node.name || "", detail: node.detail || "" };
+    }
+    return { name: node == null ? "" : String(node), detail: "" };
+  }
+
   function computeActive(step, i, stepsLen, nodeCount) {
     if (step && typeof step.stage === "number" && isFinite(step.stage)) {
       var s = Math.round(step.stage);
@@ -54,31 +60,29 @@
       }
 
       var n = nodes.length;
+      var items = [];
       var i;
+      for (i = 0; i < n; i++) {
+        items.push(norm(nodes[i]));
+      }
 
-      // Active node comes from the active step (stage if set, else mapped).
       var steps = (method && method.steps) || [];
       var active = -1;
       if (steps.length) {
-        var idx = activeStepIndex;
-        if (typeof idx !== "number") {
-          idx = 0;
-        }
+        var idx = typeof activeStepIndex === "number" ? activeStepIndex : 0;
         if (idx >= 0 && idx < steps.length) {
           active = computeActive(steps[idx], idx, steps.length, n);
         }
       }
 
-      // Widths and horizontal layout.
       var widths = [];
       var boxLeft = [];
       var total = PAD;
       var cursor = PAD;
       for (i = 0; i < n; i++) {
-        var w = String(nodes[i] == null ? "" : nodes[i]).length * CHAR_W + BOX_PAD_X * 2;
-        if (w < BOX_MIN_W) {
-          w = BOX_MIN_W;
-        }
+        var nameW = items[i].name.length * CHAR_W + BOX_PAD_X * 2;
+        var detW = items[i].detail ? items[i].detail.length * DETAIL_W + BOX_PAD_X * 2 : 0;
+        var w = Math.max(nameW, detW, BOX_MIN_W);
         widths.push(w);
         boxLeft.push(cursor);
         cursor += w + GAP;
@@ -88,72 +92,88 @@
 
       var cy = SVG_H / 2;
       var top = cy - BOX_H / 2;
-      var out = [];
+      var reduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      var out = [];
       out.push(
         '<svg class="brew-flow" xmlns="http://www.w3.org/2000/svg" ' +
           'viewBox="0 0 ' + total + ' ' + SVG_H + '" preserveAspectRatio="xMidYMid meet">'
       );
 
-      // Edges between consecutive nodes; the edge into the active node is highlighted.
       for (i = 0; i < n - 1; i++) {
         var x1 = boxLeft[i] + widths[i];
         var x2 = boxLeft[i + 1];
-        var edgeCls = "edge";
-        if (i === active - 1) {
-          edgeCls += " is-active";
+        var cls = "edge";
+        if (active > 0 && i < active) {
+          cls += " is-done";
         }
         out.push(
-          '<line class="' + edgeCls + '" x1="' + x1 + '" y1="' + cy +
-            '" x2="' + x2 + '" y2="' + cy + '"/>'
+          '<line class="' + cls + '" x1="' + x1 + '" y1="' + cy + '" x2="' + x2 + '" y2="' + cy + '"/>'
         );
+        if (active > 0 && i < active) {
+          var dotCls = "dot" + (i === active - 1 ? " dot--live" : "");
+          out.push(
+            '<circle class="' + dotCls + '" r="' + DOT_R + '" cx="' + x1 + '" cy="' + cy + '">'
+          );
+          if (!reduced) {
+            out.push(
+              '<animate attributeName="cx" values="' + x1 + ';' + x2 + '" dur="1.3s" begin="' +
+                (i * 0.3) + 's" repeatCount="indefinite"/>'
+            );
+          }
+          out.push("</circle>");
+        }
       }
 
-      // Boxes and labels.
       for (i = 0; i < n; i++) {
         var boxCls = "node-box";
-        var lblCls = "node-label";
-        if (i === active) {
+        var nameCls = "node-label";
+        if (i < active) {
+          boxCls += " is-done";
+          nameCls += " is-done";
+        } else if (i === active) {
           boxCls += " is-active";
-          lblCls += " is-active";
+          nameCls += " is-active";
         }
         var cx = boxLeft[i] + widths[i] / 2;
         out.push(
           '<rect class="' + boxCls + '" x="' + boxLeft[i] + '" y="' + top +
             '" width="' + widths[i] + '" height="' + BOX_H + '" rx="' + BOX_RX + '"/>'
         );
-        out.push(
-          '<text class="' + lblCls + '" x="' + cx + '" y="' + (cy + 4) +
-            '" text-anchor="middle">' + esc(nodes[i]) + '</text>'
-        );
-      }
-
-      // Dot travelling along the active edge toward the active node.
-      if (active > 0) {
-        var reduced =
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var dx1 = boxLeft[active - 1] + widths[active - 1];
-        var dx2 = boxLeft[active];
-        out.push(
-          '<circle class="dot" r="' + DOT_R + '" cx="' + dx1 + '" cy="' + cy + '">'
-        );
-        if (!reduced) {
+        if (items[i].detail) {
           out.push(
-            '<animate attributeName="cx" values="' + dx1 + ';' + dx2 +
-              '" dur="1.2s" repeatCount="indefinite"/>'
+            '<text class="' + nameCls + '" x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle">' +
+              esc(items[i].name) + "</text>"
+          );
+          out.push(
+            '<text class="node-detail" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle">' +
+              esc(items[i].detail) + "</text>"
+          );
+        } else {
+          out.push(
+            '<text class="' + nameCls + '" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' +
+              esc(items[i].name) + "</text>"
           );
         }
-        out.push("</circle>");
       }
 
       out.push("</svg>");
+      out.push(
+        '<div class="flow-legend">' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--done"></span>Complete</span>' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--active"></span>Current stage</span>' +
+          '<span class="flow-legend__item"><span class="flow-legend__swatch flow-legend__swatch--ahead"></span>Up next</span>' +
+        "</div>"
+      );
+
       containerEl.innerHTML = out.join("");
     }
   };
 
   window.BrewLog = {
-    render: function (containerEl, method) {
+    render: function (containerEl, method, activeStepIndex) {
       if (!containerEl) {
         return;
       }
@@ -161,6 +181,13 @@
       if (!log || !log.length) {
         containerEl.innerHTML = "";
         return;
+      }
+
+      var steps = (method && method.steps) || [];
+      var visible = log.length;
+      if (steps.length) {
+        var idx = typeof activeStepIndex === "number" ? activeStepIndex : 0;
+        visible = Math.max(1, Math.round(((idx + 1) / steps.length) * log.length));
       }
 
       var out = [];
@@ -171,7 +198,13 @@
       out.push("<tbody>");
       for (var i = 0; i < log.length; i++) {
         var e = log[i] || {};
-        out.push("<tr>");
+        var rowCls = "";
+        if (i === visible - 1) {
+          rowCls = "is-live";
+        } else if (i > visible - 1) {
+          rowCls = "is-ahead";
+        }
+        out.push('<tr class="' + rowCls + '">');
         out.push("<td>" + esc(e.time) + "</td>");
         out.push("<td>" + esc(e.from) + "</td>");
         out.push("<td>" + esc(e.to) + "</td>");

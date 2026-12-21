@@ -40,7 +40,7 @@ The file must do nothing else. No DOM access, no console logging, no other globa
 | note | object | optional `{ label, value }`, one key fact for this step |
 | stage | number | optional index into `flow.nodes` that this step acts on |
 
-`flow` is `{ nodes: string[] }`, the ordered left-to-right stages water or coffee moves through.
+`flow` is `{ nodes: array }`, the ordered left-to-right stages water or coffee moves through. Each node is either a string or `{ name, detail }`, where `detail` is a short spec line shown under the name.
 
 `log` is an array of brew-log rows, 4-8 entries. Each:
 

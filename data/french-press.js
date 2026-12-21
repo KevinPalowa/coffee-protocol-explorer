@@ -59,7 +59,7 @@ window.BREW_METHODS["french-press"] = {
     }
   ],
   flow: {
-    nodes: ["Kettle", "Grounds", "Press Carafe", "Cup"]
+    nodes: [{ name: "Kettle", detail: "92-96 C" }, { name: "Grounds", detail: "coarse" }, { name: "Press Carafe", detail: "steep 4 min" }, { name: "Cup", detail: "1:15" }]
   },
   log: [
     { time: "0:00", from: "Kettle", to: "Press Carafe", event: "Preheat and rinse", amount: "100 g" },
